@@ -1,0 +1,22 @@
+FROM node:20-alpine AS builder
+
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci --only=production
+
+FROM node:20-alpine
+
+WORKDIR /app
+
+# Copy production dependencies from builder
+COPY --from=builder /app/node_modules ./node_modules
+COPY src/ ./src/
+COPY package*.json ./
+
+# Health check
+HEALTHCHECK --interval=10s --timeout=3s --start-period=5s --retries=3 \
+  CMD node -e "require('http').get('http://localhost:8080/health', (r) => {if (r.statusCode !== 200) throw new Error(r.statusCode)})"
+
+EXPOSE 8080
+
+CMD ["npm", "start"]
