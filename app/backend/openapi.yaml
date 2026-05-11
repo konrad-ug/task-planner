@@ -1,0 +1,203 @@
+openapi: 3.0.3
+info:
+  title: Task Manager Backend API
+  version: 1.0.0
+  description: API backendu Task Managera z PostgreSQL.
+servers:
+  - url: http://localhost:5000
+    description: Lokalny backend uruchomiony na porcie 5000
+paths:
+  /health:
+    get:
+      summary: Sprawdzenie statusu aplikacji i bazy danych
+      tags:
+        - Health
+      responses:
+        '200':
+          description: Aplikacja działa poprawnie i ma połączenie z bazą
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthOk'
+              example:
+                status: ok
+                database: connected
+        '503':
+          description: Połączenie z bazą danych jest niedostępne
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthError'
+              example:
+                status: error
+                database: disconnected
+                error: Database connection failed
+  /tasks:
+    get:
+      summary: Pobranie wszystkich zadań
+      tags:
+        - Tasks
+      responses:
+        '200':
+          description: Lista zadań
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Task'
+    post:
+      summary: Utworzenie nowego zadania
+      tags:
+        - Tasks
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateTaskRequest'
+            example:
+              title: Zadanie 1
+              description: Opis zadania
+              status: pending
+      responses:
+        '201':
+          description: Zadanie zostało utworzone
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+        '400':
+          description: Brak wymaganego pola title
+  /tasks/{id}:
+    patch:
+      summary: Aktualizacja zadania
+      tags:
+        - Tasks
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int32
+          description: Identyfikator zadania
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateTaskRequest'
+            example:
+              status: done
+      responses:
+        '200':
+          description: Zadanie zostało zaktualizowane
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+        '400':
+          description: Brak pól do aktualizacji
+        '404':
+          description: Zadanie nie zostało znalezione
+    delete:
+      summary: Usunięcie zadania
+      tags:
+        - Tasks
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int32
+          description: Identyfikator zadania
+      responses:
+        '200':
+          description: Zadanie zostało usunięte
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  task:
+                    $ref: '#/components/schemas/Task'
+        '404':
+          description: Zadanie nie zostało znalezione
+components:
+  schemas:
+    Task:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int32
+          example: 1
+        title:
+          type: string
+          example: Zadanie 1
+        description:
+          type: string
+          nullable: true
+          example: Opis zadania
+        status:
+          type: string
+          example: pending
+        created_at:
+          type: string
+          format: date-time
+          example: '2026-05-11T10:42:26.617Z'
+        updated_at:
+          type: string
+          format: date-time
+          example: '2026-05-11T10:42:26.617Z'
+    CreateTaskRequest:
+      type: object
+      required:
+        - title
+      properties:
+        title:
+          type: string
+          example: Zadanie 1
+        description:
+          type: string
+          example: Opis zadania
+        status:
+          type: string
+          example: pending
+    UpdateTaskRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          example: Zmieniony tytuł
+        description:
+          type: string
+          example: Zmieniony opis
+        status:
+          type: string
+          example: done
+    HealthOk:
+      type: object
+      properties:
+        status:
+          type: string
+          example: ok
+        database:
+          type: string
+          example: connected
+    HealthError:
+      type: object
+      properties:
+        status:
+          type: string
+          example: error
+        database:
+          type: string
+          example: disconnected
+        error:
+          type: string
+          example: Database connection failed
