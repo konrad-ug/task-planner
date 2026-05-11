@@ -2,7 +2,8 @@ FROM node:20-alpine AS builder
 
 WORKDIR /app
 COPY package*.json ./
-RUN npm ci --only=production
+# Use npm install --omit=dev so build works without package-lock.json
+RUN npm install --omit=dev
 
 FROM node:20-alpine
 
