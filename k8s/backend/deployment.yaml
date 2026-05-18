@@ -1,24 +1,24 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: task-manager-backend
+  name: backend
   namespace: default
 spec:
   replicas: 2
   selector:
     matchLabels:
-      app: task-manager-backend
+      app: backend
   template:
     metadata:
       labels:
-        app: task-manager-backend
+        app: backend
     spec:
       containers:
       - name: backend
         image: task-manager-backend:latest
         imagePullPolicy: IfNotPresent
         ports:
-        - containerPort: 5000
+        - containerPort: 8080
           name: http
         env:
         - name: DB_HOST
@@ -38,7 +38,7 @@ spec:
               name: postgres-secret
               key: POSTGRES_PASSWORD
         - name: PORT
-          value: "5000"
+          value: "8080"
         resources:
           requests:
             memory: "128Mi"
@@ -49,7 +49,7 @@ spec:
         livenessProbe:
           httpGet:
             path: /health
-            port: 5000
+            port: 8080
           initialDelaySeconds: 10
           periodSeconds: 10
           timeoutSeconds: 5
@@ -57,7 +57,7 @@ spec:
         readinessProbe:
           httpGet:
             path: /health
-            port: 5000
+            port: 8080
           initialDelaySeconds: 5
           periodSeconds: 5
           timeoutSeconds: 3
