@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: task-manager/app/backend
+        working-directory: app/backend
 
     steps:
       - name: Checkout repo
